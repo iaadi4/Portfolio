@@ -1,34 +1,38 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Host_Grotesk } from "next/font/google";
+import { DATA, SITE_URL } from "@/lib/data";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
-import { Inter, JetBrains_Mono } from "next/font/google";
 
-const inter = Inter({
+const host = Host_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-host",
 });
 
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-});
+const description =
+  "Aditya Singh builds backends, web apps and AI agents. Founding engineer at Draviya, software engineering intern at Tutedude, final year at IIIT Ranchi.";
 
 export const metadata: Metadata = {
-  title: "Aditya Singh | Full Stack Developer",
-  description: "Portfolio of Aditya Singh",
+  metadataBase: new URL(SITE_URL),
+  title: DATA.title,
+  description,
+  alternates: { canonical: "/" },
   icons: { icon: "/favicon.svg" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: DATA.name,
+    title: DATA.title,
+    description,
+  },
+  twitter: { card: "summary_large_image", creator: "@iaadi8" },
 };
+
+export const viewport: Viewport = { themeColor: "#fafafa" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body
-        className={`${inter.variable} ${jetbrains.variable} font-sans antialiased bg-[#fafafa] text-zinc-900 selection:bg-indigo-500/20 selection:text-indigo-950`}
-      >
-        <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" enableSystem={false}>
-          {children}
-        </ThemeProvider>
-      </body>
+    <html lang="en" className={host.variable}>
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

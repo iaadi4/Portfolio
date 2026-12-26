@@ -1,35 +1,172 @@
 @import "tailwindcss";
 
+/* Indigo means "on": a set bit, a day with commits, a link. Nothing else. */
 @theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #fafafa;
+  --color-ink: #18181b;
+  --color-muted: #5f5f6b;
+  --color-edge: #dcdce2;
+  --color-off: #ebebef;
+  --color-on: #4f39f6;
+  --color-on-soft: #c3c0fb;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
-  }
-
-  body {
-    background-color: #fafafa;
-    color: #18181b;
-    font-family: var(--font-sans);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    color-scheme: light;
     -webkit-font-smoothing: antialiased;
   }
 
+  body {
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.3;
+  }
+
   ::selection {
-    background-color: rgba(99, 102, 241, 0.2);
-    color: #1e1b4b;
+    background: var(--color-on);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-on);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
 
-@layer utilities {
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
+@layer components {
+  .link {
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-on-soft);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color 0.15s, color 0.15s;
   }
 
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  .link:hover {
+    color: var(--color-on);
+    text-decoration-color: currentColor;
+  }
+
+  .button {
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid var(--color-edge);
+    border-radius: 0.5rem;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+
+  .button:hover {
+    border-color: var(--color-ink);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -4rem;
+    z-index: 10;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  /* The Bloom filter: 32 x 8 bits */
+  .bits {
+    display: grid;
+    grid-template-columns: repeat(32, 1fr);
+    gap: clamp(2px, 0.5vw, 5px);
+  }
+
+  .bit {
+    aspect-ratio: 1;
+    border-radius: 18%;
+    background: var(--color-off);
+    transition: background-color 0.18s, box-shadow 0.18s;
+  }
+
+  .bit[data-set] {
+    background: var(--color-on-soft);
+  }
+
+  .bit[data-asked] {
+    box-shadow: inset 0 0 0 2px var(--color-ink);
+  }
+
+  .bit[data-set][data-asked] {
+    background: var(--color-on);
+    box-shadow: none;
+  }
+
+  /* On load, tools are added to the filter one at a time. */
+  @media (prefers-reduced-motion: no-preference) {
+    .bits:not([data-asking]) .bit[data-set] {
+      animation: set-bit 0.7s calc(250ms + var(--order) * 45ms) ease-out backwards;
+    }
+  }
+
+  @keyframes set-bit {
+    from {
+      background: var(--color-off);
+    }
+    25% {
+      background: var(--color-on);
+    }
+  }
+
+  /* GitHub activity */
+  .weeks {
+    display: flex;
+    gap: clamp(2px, 0.35vw, 3px);
+  }
+
+  .week {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+  }
+
+  .day {
+    aspect-ratio: 1;
+    border-radius: 18%;
+    background: var(--color-off);
+  }
+
+  .day[data-level="1"] {
+    background: #cfccfc;
+  }
+
+  .day[data-level="2"] {
+    background: #a29bf9;
+  }
+
+  .day[data-level="3"] {
+    background: #7668f7;
+  }
+
+  .day[data-level="4"] {
+    background: var(--color-on);
   }
 }
