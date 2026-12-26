@@ -12,11 +12,20 @@ export const AVATAR = "https://avatars.githubusercontent.com/u/68419380?v=4";
 export type Role = {
   company: string;
   role: string;
-  date: string;
+  /** Year and month, as in "2026-08". Leave `end` out for a current role. */
+  start: string;
+  end?: string;
   logo: string;
-  href?: string;
+  href: string;
   /** One line on what you shipped there. Shown under the role when present. */
   summary?: string;
+};
+
+export type Education = {
+  school: string;
+  degree: string;
+  date: string;
+  logo: string;
 };
 
 export type Project = {
@@ -25,6 +34,10 @@ export type Project = {
   description: string;
   tech: string[];
   image: StaticImageData;
+  /** Background behind the screenshot, picked to suit it. */
+  stage: string;
+  /** The pipeline in order. Projects with steps get the wide layout. */
+  steps?: string[];
   links: { label: string; href: string }[];
 };
 
@@ -38,41 +51,41 @@ export const DATA = {
     {
       company: "Tutedude",
       role: "Software Engineer Intern",
-      date: "Aug 2026 – Present",
+      start: "2026-08",
       logo: "/tutedude.png",
       href: "https://tutedude.com",
     },
     {
       company: "Draviya",
       role: "Founding Engineer, full stack",
-      date: "Dec 2025 – Present",
+      start: "2025-12",
       logo: "/draviya.png",
       href: "https://draviya.com",
     },
     {
       company: "House of Geeks, IIIT Ranchi",
       role: "Software Dev Wing Lead and Coordinator",
-      date: "Mar 2025 – Sep 2026",
+      start: "2025-03",
+      end: "2026-09",
       logo: "/hog.png",
       href: "https://houseofgeeks.netlify.app/",
     },
     {
       company: "Hello Hospital",
       role: "Software Engineer Intern",
-      date: "Jun 2026 – Jul 2026",
+      start: "2026-06",
+      end: "2026-07",
       logo: "/hellohospital.svg",
       href: "https://hellohospital.in",
     },
   ] as Role[],
 
-  education: [
-    {
-      company: "IIIT Ranchi",
-      role: "B.Tech in Electronics and Communication",
-      date: "2023 – 2027",
-      logo: "/iiit-ranchi.png",
-    },
-  ] as Role[],
+  education: {
+    school: "IIIT Ranchi",
+    degree: "B.Tech in Electronics and Communication",
+    date: "2023 – 2027",
+    logo: "/iiit-ranchi.png",
+  },
 
   projects: [
     {
@@ -82,6 +95,8 @@ export const DATA = {
         "Paste a URL and get an A–F health score with a list of fixes. A breadth-first crawler starts from the sitemap, follows same-origin links and runs up to 57 checks on each scan.",
       tech: ["Next.js", "TypeScript", "Prisma"],
       image: seoboost,
+      stage: "#cfdfd4",
+      steps: ["Read the sitemap", "Crawl the pages", "Run the checks", "Grade A–F"],
       links: [
         { label: "Visit site", href: "https://boost-seo.vercel.app" },
         { label: "Source code", href: "https://github.com/iaadi4/SeoBoost" },
@@ -94,6 +109,7 @@ export const DATA = {
         "A shared whiteboard. Strokes and cursors go straight to everyone in the room over WebSockets, while messages are saved through a queue so the database never holds up the canvas.",
       tech: ["Next.js", "Express", "WebSockets", "BullMQ"],
       image: inklink,
+      stage: "#d9d6fd",
       links: [{ label: "Source code", href: "https://github.com/iaadi4/InkLink" }],
     },
     {
@@ -103,6 +119,7 @@ export const DATA = {
         "A Firefox extension that tracks where your time goes, blocks the sites that take too much of it, and runs a Pomodoro timer. Your browsing data never leaves the browser.",
       tech: ["TypeScript", "React", "WebExtensions"],
       image: focusos,
+      stage: "#d9c391",
       links: [
         { label: "Get the add-on", href: "https://addons.mozilla.org/en-US/firefox/addon/focusos/" },
         { label: "Visit site", href: "https://focusoss.vercel.app" },
@@ -116,6 +133,8 @@ export const DATA = {
         "A journal you speak to. Whisper transcribes each recording, then a second model scores the text across seven emotions. Entries export to PDF.",
       tech: ["Next.js", "FastAPI", "Whisper", "S3"],
       image: ora,
+      stage: "#2a1a5e",
+      steps: ["Record", "Transcribe", "Score emotions", "Export"],
       links: [
         { label: "Visit site", href: "https://ora-iaadi8.vercel.app" },
         { label: "Source code", href: "https://github.com/iaadi4/Ora" },
@@ -148,11 +167,13 @@ export const DATA = {
     {
       title: "HTTP Headers: The Invisible Labels on Every Web Request",
       date: "Apr 2026",
+      summary: "What your browser and a server tell each other on every request, and why it matters.",
       href: "https://medium.com/@adityasingh40675/http-headers-the-invisible-labels-on-every-web-request-7d6661a87b0d",
     },
     {
       title: "Stop Querying Your Database for Usernames: The Bouncer Pattern",
       date: "Jan 2026",
+      summary: "How a Bloom filter in Redis can answer most username checks before they reach the database.",
       href: "https://medium.com/@adityasingh40675/stop-querying-your-database-for-usernames-the-bouncer-pattern-b06afcd1fe82",
     },
   ],

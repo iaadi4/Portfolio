@@ -57,20 +57,24 @@ export default async function GitHubCalendar() {
   }
 
   const weeks = toWeeks(days);
+  const active = days.filter((d) => d.count > 0).length;
+  const best = days.reduce((a, b) => (b.count > a.count ? b : a));
   const total = days.reduce((sum, d) => sum + d.count, 0).toLocaleString("en-US");
   // Small screens drop the older half instead of shrinking or scrolling.
   const firstRecent = weeks.length - 26;
   const starts = weeks.map((week) => monthOf(week.find((d) => d !== null)!.date));
 
   return (
-    <>
-      <p className="max-w-[60ch] text-muted">
-        {total} contributions in the last year.{" "}
+    <div className="panel p-5 sm:p-8">
+      <p className="text-xl font-semibold tracking-tight">
+        {total} contributions in the last year
+      </p>
+      <p className="mt-1 max-w-[70ch] text-muted">
+        On {active} different days. The busiest was {longDate(best.date)}, with {best.count}.{" "}
         <span className="sm:hidden">The chart shows the most recent six months. </span>
         <a className="link" href={profile}>
-          See them on GitHub
+          See my GitHub
         </a>
-        .
       </p>
       <div className="weeks mt-6" role="img" aria-label={`${total} GitHub contributions in the last year`}>
         {weeks.map((week, i) => {
@@ -97,6 +101,6 @@ export default async function GitHubCalendar() {
           );
         })}
       </div>
-    </>
+    </div>
   );
 }

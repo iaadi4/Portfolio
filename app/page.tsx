@@ -1,14 +1,30 @@
 import Image from "next/image";
+import { ArrowIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
+import CodeChefIcon from "@/components/icons/CodeChefIcon";
+import CodeforcesIcon from "@/components/icons/CodeforcesIcon";
+import LeetCodeIcon from "@/components/icons/LeetCodeIcon";
 import CopyEmail from "@/components/CopyEmail";
 import GitHubCalendar from "@/components/GitHubCalendar";
+import ProjectCard from "@/components/ProjectCard";
+import Timeline from "@/components/Timeline";
 import ToolFilter from "@/components/ToolFilter";
-import { AVATAR, BLOOM_ARTICLE, DATA, EMAIL, SITE_URL, TOOLS, type Role } from "@/lib/data";
+import { buildFilter } from "@/lib/bloom";
+import { AVATAR, BLOOM_ARTICLE, DATA, EMAIL, SITE_URL, TOOLS } from "@/lib/data";
 
 const NAV = [
+  { href: "#experience", label: "Experience" },
   { href: "#projects", label: "Projects" },
   { href: "#writing", label: "Writing" },
-  { href: "#contact", label: "Contact" },
 ];
+
+const ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
+  GitHub: GitHubIcon,
+  LinkedIn: LinkedInIcon,
+  X: XIcon,
+  LeetCode: LeetCodeIcon,
+  Codeforces: CodeforcesIcon,
+  CodeChef: CodeChefIcon,
+};
 
 const personSchema = {
   "@context": "https://schema.org",
@@ -34,8 +50,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mt-20 scroll-mt-8 sm:mt-28">
-      <h2 id={`${id}-title`} className="mb-8 text-2xl font-semibold tracking-tight">
+    <section id={id} aria-labelledby={`${id}-title`} className="mt-24 scroll-mt-24 sm:mt-32">
+      <h2
+        id={`${id}-title`}
+        className="mb-8 text-[clamp(1.75rem,4vw,2.25rem)] font-semibold tracking-[-0.025em]"
+      >
         {title}
       </h2>
       {children}
@@ -43,39 +62,48 @@ function Section({
   );
 }
 
-function Roles({ items }: { items: Role[] }) {
+/** Small drawings for the two articles: header lines, and a set of bits. */
+function HeadersArt() {
   return (
-    <ul className="space-y-7">
-      {items.map((item) => (
-        <li key={item.company} className="flex gap-4">
-          <span className="relative mt-0.5 size-11 shrink-0 overflow-hidden rounded-lg border border-edge bg-white">
-            <Image src={item.logo} alt="" fill sizes="44px" className="object-contain p-1.5" />
-          </span>
-          <div className="flex-1 sm:flex sm:items-baseline sm:justify-between sm:gap-8">
-            <div>
-              <h3 className="font-medium">
-                {item.href ? (
-                  <a className="link" href={item.href}>
-                    {item.company}
-                  </a>
-                ) : (
-                  item.company
-                )}
-              </h3>
-              <p className="text-muted">{item.role}</p>
-              {item.summary && <p className="mt-2 max-w-[60ch]">{item.summary}</p>}
-            </div>
-            <p className="shrink-0 text-sm text-muted tabular-nums sm:text-base">{item.date}</p>
-          </div>
-        </li>
+    <div aria-hidden="true" className="flex h-full flex-col justify-center gap-2.5 px-8">
+      {[
+        ["28%", "44%"],
+        ["40%", "22%"],
+        ["22%", "58%"],
+        ["34%", "36%"],
+      ].map(([key, value]) => (
+        <div key={key} className="flex gap-2.5">
+          <span className="h-3 rounded-[3px] bg-on" style={{ width: key }} />
+          <span className="h-3 rounded-[3px] bg-on-soft" style={{ width: value }} />
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
 
+function BitsArt() {
+  return (
+    <div
+      aria-hidden="true"
+      className="grid h-full grid-cols-12 content-center justify-center gap-1.5 px-8"
+    >
+      {buildFilter(TOOLS)
+        .slice(32, 68)
+        .map((bit, i) => (
+          <span
+            key={i}
+            className={`aspect-square rounded-[18%] ${bit === -1 ? "bg-white" : "bg-on"}`}
+          />
+        ))}
+    </div>
+  );
+}
+
+const ARTICLE_ART = [HeadersArt, BitsArt];
+
 export default function Home() {
   return (
-    <div className="mx-auto max-w-[60rem] px-5 sm:px-8">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -86,172 +114,197 @@ export default function Home() {
         Skip to content
       </a>
 
-      <header className="flex items-center justify-between gap-4 pt-6 sm:pt-10">
-        <div className="flex items-center gap-3">
-          <Image
-            src={AVATAR}
-            alt=""
-            width={40}
-            height={40}
-            priority
-            className="size-10 rounded-full"
-          />
-          <span className="font-medium max-sm:sr-only">{DATA.name}</span>
+      <header className="sticky top-0 z-10 border-b border-edge bg-paper/90 backdrop-blur-md">
+        <div className="wrap flex h-16 items-center justify-between gap-4">
+          <a href="#top" className="flex items-center gap-3 font-semibold">
+            <Image
+              src={AVATAR}
+              alt=""
+              width={36}
+              height={36}
+              priority
+              className="size-9 rounded-[10px]"
+            />
+            {DATA.name}
+          </a>
+          <div className="flex items-center gap-6">
+            <nav aria-label="Sections" className="max-md:hidden">
+              <ul className="flex gap-6">
+                {NAV.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href} className="block py-2 text-muted hover:text-ink">
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <a href="#contact" className="button">
+              Contact
+            </a>
+          </div>
         </div>
-        <nav aria-label="Sections">
-          <ul className="-mr-2 flex sm:gap-3">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <a href={item.href} className="block px-2 py-2.5 text-muted hover:text-ink">
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
 
-      <main id="main">
-        <div className="pt-14 sm:pt-20">
-          <h1 className="text-[clamp(2.25rem,5.9vw,3.375rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance">
-            {DATA.headline}
-          </h1>
-          <p className="mt-6 max-w-[56ch] text-pretty text-lg text-muted sm:mt-8">{DATA.bio}</p>
-          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-            <li>
-              <a className="link" href={`mailto:${EMAIL}`}>
-                Email
-              </a>
-            </li>
-            {DATA.profiles.slice(0, 3).map((p) => (
-              <li key={p.label}>
-                <a className="link" href={p.href} rel="me">
-                  {p.label}
+      <main id="main" className="wrap">
+        <div
+          id="top"
+          className="grid scroll-mt-20 items-center gap-x-16 gap-y-12 pt-12 sm:pt-16 lg:grid-cols-[1fr_28rem] lg:pt-14"
+        >
+          <div>
+            <h1 className="text-[clamp(2.375rem,6.4vw,4rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
+              {DATA.headline}
+            </h1>
+            <p className="mt-6 max-w-[50ch] text-lg text-pretty text-muted">{DATA.bio}</p>
+            <ul className="mt-8 flex flex-wrap gap-2.5">
+              <li>
+                <a className="button button-primary" href={`mailto:${EMAIL}`}>
+                  Email me
                 </a>
               </li>
-            ))}
-          </ul>
+              {DATA.profiles.slice(0, 3).map((p) => {
+                const Icon = ICONS[p.label];
+                return (
+                  <li key={p.label}>
+                    <a className="button" href={p.href} rel="me">
+                      <Icon size={17} />
+                      {p.label}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+          <ToolFilter tools={TOOLS} articleHref={BLOOM_ARTICLE} />
         </div>
 
-        <ToolFilter tools={TOOLS} articleHref={BLOOM_ARTICLE} />
-
-        <Section id="experience" title="Experience">
-          <Roles items={DATA.experience} />
+        <Section id="experience" title="Experience and education">
+          <Timeline roles={DATA.experience} education={DATA.education} />
         </Section>
 
         <Section id="projects" title="Projects">
-          <ul className="grid gap-x-10 gap-y-14 sm:grid-cols-2">
+          <ul className="grid gap-5 md:grid-cols-2">
             {DATA.projects.map((project) => (
-              <li key={project.title}>
-                <div className="relative aspect-[16/10] overflow-hidden rounded-lg border border-edge bg-white">
-                  <Image
-                    src={project.image}
-                    alt={`${project.title} home page`}
-                    fill
-                    sizes="(min-width: 640px) 440px, 100vw"
-                    className="object-cover object-top"
-                  />
-                </div>
-                <h3 className="mt-5 flex items-baseline justify-between text-lg font-medium">
-                  {project.title}
-                  <span className="text-base font-normal text-muted tabular-nums">
-                    {project.year}
-                  </span>
-                </h3>
-                <p className="mt-2">{project.description}</p>
-                <p className="mt-2 text-sm text-muted">{project.tech.join(", ")}</p>
-                <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-                  {project.links.map((l) => (
-                    <li key={l.href}>
-                      <a className="link" href={l.href} aria-label={`${l.label}: ${project.title}`}>
-                        {l.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </li>
+              <ProjectCard key={project.title} project={project} />
             ))}
           </ul>
 
-          <h3 className="mt-20 mb-6 text-lg font-medium">Smaller builds</h3>
-          <ul className="space-y-6">
+          <h3 className="mt-16 mb-6 text-xl font-semibold tracking-tight">Smaller builds</h3>
+          <ul className="grid gap-x-10 gap-y-8 md:grid-cols-3">
             {DATA.moreProjects.map((project) => (
-              <li key={project.title} className="grid gap-x-10 gap-y-1 sm:grid-cols-[13rem_1fr]">
-                <h4 className="font-medium">
-                  <a className="link" href={project.href}>
+              <li key={project.title} className="border-t-2 border-on-soft pt-4">
+                <h4 className="font-semibold">
+                  <a
+                    className="flex items-center justify-between hover:text-on"
+                    href={project.href}
+                  >
                     {project.title}
+                    <ArrowIcon />
                   </a>
                 </h4>
-                <p className="max-w-[62ch] text-muted">{project.description}</p>
+                <p className="mt-2 text-[0.9375rem] text-pretty text-muted">
+                  {project.description}
+                </p>
               </li>
             ))}
           </ul>
         </Section>
 
         <Section id="writing" title="Writing">
-          <ul className="space-y-6">
-            {DATA.writing.map((post) => (
-              <li
-                key={post.href}
-                className="sm:flex sm:items-baseline sm:justify-between sm:gap-8"
-              >
-                <h3 className="text-lg font-medium text-balance">
-                  <a className="link" href={post.href}>
-                    {post.title}
+          <ul className="grid gap-5 md:grid-cols-2">
+            {DATA.writing.map((post, i) => {
+              const Art = ARTICLE_ART[i % ARTICLE_ART.length];
+              return (
+                <li key={post.href}>
+                  <a
+                    href={post.href}
+                    className="panel group flex h-full flex-col overflow-hidden transition-colors hover:border-muted"
+                  >
+                    <div className="h-44 bg-off">
+                      <Art />
+                    </div>
+                    <div className="flex flex-1 flex-col p-6 sm:p-8">
+                      <h3 className="text-xl font-semibold tracking-tight text-balance group-hover:text-on">
+                        {post.title}
+                      </h3>
+                      <p className="mt-3 mb-5 text-pretty text-muted">{post.summary}</p>
+                      <p className="mt-auto flex items-center justify-between text-sm text-muted">
+                        {post.date}, on Medium
+                        <ArrowIcon />
+                      </p>
+                    </div>
                   </a>
-                </h3>
-                <p className="shrink-0 text-sm text-muted sm:text-base">{post.date}</p>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </Section>
 
         <Section id="tools" title="Tools">
-          <dl className="space-y-4">
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-3 lg:grid-cols-5">
             {DATA.skills.map((s) => (
-              <div key={s.group} className="grid gap-x-10 sm:grid-cols-[13rem_1fr]">
-                <dt className="text-muted">{s.group}</dt>
-                <dd>{s.items.join(", ")}</dd>
+              <div key={s.group}>
+                <dt className="border-b border-edge pb-3 font-semibold">{s.group}</dt>
+                {s.items.map((item) => (
+                  <dd key={item} className="mt-2.5 text-muted">
+                    {item}
+                  </dd>
+                ))}
               </div>
             ))}
           </dl>
-        </Section>
-
-        <Section id="education" title="Education">
-          <Roles items={DATA.education} />
         </Section>
 
         <Section id="activity" title="Activity">
           <GitHubCalendar />
         </Section>
 
-        <Section id="contact" title="Contact">
-          <p className="max-w-[50ch] text-muted">
-            Have a role, a project or a hard backend problem? Write to me.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a
-              className="link text-[clamp(1.25rem,5.4vw,2.25rem)] font-medium tracking-tight"
-              href={`mailto:${EMAIL}`}
-            >
+        <section
+          id="contact"
+          aria-labelledby="contact-title"
+          className="contact mt-24 scroll-mt-24 rounded-[1.25rem] px-6 py-12 sm:mt-32 sm:px-12 sm:py-16"
+        >
+          <h2
+            id="contact-title"
+            className="max-w-[18ch] text-[clamp(2rem,5vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance"
+          >
+            Have a hard backend problem? Write to me.
+          </h2>
+          <p className="mt-5 text-lg break-words">
+            <a className="underline decoration-white/50 underline-offset-4 hover:decoration-white" href={`mailto:${EMAIL}`}>
               {EMAIL}
+            </a>
+          </p>
+          <div className="mt-8 flex flex-wrap gap-2.5">
+            <a className="button" style={{ color: "var(--color-on)" }} href={`mailto:${EMAIL}`}>
+              Email me
             </a>
             <CopyEmail email={EMAIL} />
           </div>
-        </Section>
+        </section>
       </main>
 
-      <footer className="mt-16 pb-16">
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
-          {DATA.profiles.map((p) => (
-            <li key={p.label}>
-              <a className="link" href={p.href} rel="me">
-                {p.label}
-              </a>
-            </li>
-          ))}
+      <footer className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-10">
+        <p className="text-muted">{DATA.name}</p>
+        <ul className="-mx-2.5 flex flex-wrap">
+          {DATA.profiles.map((p) => {
+            const Icon = ICONS[p.label];
+            return (
+              <li key={p.label}>
+                <a
+                  className="flex size-11 items-center justify-center text-muted hover:text-ink"
+                  href={p.href}
+                  rel="me"
+                  aria-label={p.label}
+                  title={p.label}
+                >
+                  <Icon size={19} />
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </footer>
-    </div>
+    </>
   );
 }
