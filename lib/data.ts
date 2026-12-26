@@ -177,11 +177,13 @@ export const DATA = {
     {
       title: "HTTP Headers: The Invisible Labels on Every Web Request",
       date: "Apr 2026",
+      summary: "What your browser and a server tell each other on every request, and why it matters.",
       href: "https://medium.com/@adityasingh40675/http-headers-the-invisible-labels-on-every-web-request-7d6661a87b0d",
     },
     {
       title: "Stop Querying Your Database for Usernames: The Bouncer Pattern",
       date: "Jan 2026",
+      summary: "How a Bloom filter in Redis can answer most username checks before they reach the database.",
       href: "https://medium.com/@adityasingh40675/stop-querying-your-database-for-usernames-the-bouncer-pattern-b06afcd1fe82",
     },
   ],
@@ -207,3 +209,10 @@ export const DATA = {
 
 export const TOOLS = DATA.skills.flatMap((s) => s.items);
 export const BLOOM_ARTICLE = DATA.writing[1].href;
+
+/** "Deep Research Agent" to "deep-research-agent": the name a project answers to in the address bar. */
+export const slug = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");

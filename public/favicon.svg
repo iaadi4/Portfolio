@@ -1,15 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <g fill="#4f39f6">
-    <rect x="12" y="1" width="8" height="8" rx="1.5"/>
-    <rect x="1" y="12" width="8" height="8" rx="1.5"/>
-    <rect x="23" y="12" width="8" height="8" rx="1.5"/>
-    <rect x="1" y="23" width="8" height="8" rx="1.5"/>
-    <rect x="23" y="23" width="8" height="8" rx="1.5"/>
-    <rect x="12" y="12" width="8" height="8" rx="1.5"/>
-  </g>
-  <g fill="#c3c0fb">
-    <rect x="1" y="1" width="8" height="8" rx="1.5"/>
-    <rect x="23" y="1" width="8" height="8" rx="1.5"/>
-    <rect x="12" y="23" width="8" height="8" rx="1.5"/>
+  <!-- Four generations of Rule 90, newest at the top -->
+  <g fill="#f0500f">
+    <rect x="0.5" y="7.25" width="4" height="4" rx="0.6"/>
+    <rect x="9.5" y="7.25" width="4" height="4" rx="0.6"/>
+    <rect x="18.5" y="7.25" width="4" height="4" rx="0.6"/>
+    <rect x="27.5" y="7.25" width="4" height="4" rx="0.6"/>
+    <rect x="5" y="11.75" width="4" height="4" rx="0.6"/>
+    <rect x="23" y="11.75" width="4" height="4" rx="0.6"/>
+    <rect x="9.5" y="16.25" width="4" height="4" rx="0.6"/>
+    <rect x="18.5" y="16.25" width="4" height="4" rx="0.6"/>
+    <rect x="14" y="20.75" width="4" height="4" rx="0.6"/>
   </g>
 </svg>

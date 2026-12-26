@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
+import { IBM_Plex_Sans } from "next/font/google";
 import { DATA, SITE_URL } from "@/lib/data";
 import "./globals.css";
 
-const figtree = Figtree({ subsets: ["latin"], variable: "--font-text" });
+const plex = IBM_Plex_Sans({ subsets: ["latin"], variable: "--font-text" });
 
 const title = `${DATA.name}, full stack developer`;
 const description =
@@ -30,19 +30,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0b0d" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f6f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0f" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={figtree.variable} suppressHydrationWarning>
+    <html lang="en" className={plex.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
         {/* Controls that only work with JavaScript aren't shown without it. */}
         <noscript>
-          <style>{".js-only{display:none!important}"}</style>
+          <style>{".js-only{display:none!important}.fold-body{grid-template-rows:1fr!important}.fold-clip{visibility:visible!important}.peek{opacity:1!important;transform:none!important}.masthead-nav{display:block!important}.masthead-name{opacity:1!important;visibility:visible!important;transform:none!important}"}</style>
         </noscript>
       </head>
       <body className="font-sans">{children}</body>

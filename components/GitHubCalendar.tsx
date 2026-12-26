@@ -51,6 +51,13 @@ export default async function GitHubCalendar() {
 
   const weeks = toWeeks(days);
   const total = days.reduce((sum, d) => sum + d.count, 0).toLocaleString("en-US");
+  const active = days.filter((d) => d.count > 0).length;
+  let run = 0;
+  let streak = 0;
+  for (const day of days) {
+    run = day.count > 0 ? run + 1 : 0;
+    streak = Math.max(streak, run);
+  }
 
   return (
     <>
@@ -80,7 +87,9 @@ export default async function GitHubCalendar() {
         <p>
           <span className="text-ink">{total} contributions</span> in the past year
         </p>
-        <p>Updated {longDate(days[days.length - 1].date)}</p>
+        <p>
+          Active on {active} days, {streak} in a row at best
+        </p>
       </div>
     </>
   );

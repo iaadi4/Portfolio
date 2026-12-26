@@ -102,3 +102,24 @@ export const CheckIcon = (p: IconProps) => (
     <path d="M5 12.5l4.5 4.5L19 7.5" />
   </Line>
 );
+
+/** A plus that turns into a cross when its row is open. */
+export const PlusIcon = ({ size = 14, className }: IconProps) => (
+  <Line size={size} className={className}>
+    <path d="M12 5v14M5 12h14" />
+  </Line>
+);
+
+export const SearchIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </Line>
+);
+
+/** Two bars: the menu on a small screen. */
+export const MenuIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M4 8.5h16M4 15.5h16" />
+  </Line>
+);
