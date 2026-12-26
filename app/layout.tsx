@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
         {/* Controls that only work with JavaScript aren't shown without it. */}
         <noscript>
-          <style>{".js-only{display:none!important}.fold-body{grid-template-rows:1fr!important}.fold-clip{visibility:visible!important}.peek{opacity:1!important;transform:none!important}.masthead-nav{display:block!important}.masthead-name{opacity:1!important;visibility:visible!important;transform:none!important}"}</style>
+          <style>{".js-only{display:none!important}.masthead-nav{display:block!important}"}</style>
         </noscript>
       </head>
       <body className="font-sans">{children}</body>

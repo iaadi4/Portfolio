@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import CommandMenu, { type Command } from "@/components/CommandMenu";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -13,15 +14,17 @@ const NAV = [
 ];
 
 /**
- * The bar sits under the field at first and sticks to the top once you scroll
- * past it. It marks the section you are reading, and holds the menu.
+ * The bar stays at the top of the window. It marks the section you are
+ * reading, and holds the menu.
  */
 export default function Header({
   name,
+  avatar,
   commands,
   email,
 }: {
   name: string;
+  avatar: string;
   commands: Command[];
   email: string;
 }) {
@@ -63,10 +66,13 @@ export default function Header({
     <>
       <div ref={sentinel} className="masthead-pin" />
       <header className="masthead" data-stuck={stuck || undefined}>
-        <div className="frame flex h-13 items-center justify-between gap-4">
-          <a href="#top" className="masthead-name">
-            {name}
-          </a>
+        <div className="frame bar">
+          <h1>
+            <a href="#top" className="brand">
+              <Image src={avatar} alt="" width={28} height={28} priority />
+              {name}
+            </a>
+          </h1>
           <div className="-mr-2 flex min-w-0 items-center">
             <nav aria-label="Sections" className="masthead-nav">
               <ul className="flex">

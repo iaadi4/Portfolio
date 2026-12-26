@@ -1,11 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useId, useMemo, useState } from "react";
+import { memo, useEffect, useId, useMemo, useState } from "react";
 import { buildFilter, normalize, positions } from "@/lib/bloom";
 
 // One yes, one no, and one that fools the filter.
 const EXAMPLES = ["Rust", "COBOL", "Spring"];
-const REACH = 5; // how many cells a ripple travels from a probed bit
 
 const list = new Intl.ListFormat("en", { type: "conjunction" });
 
@@ -41,6 +40,20 @@ function ask(query: string, filter: number[], tools: string[]) {
 }
 
 /**
+ * The filter's 256 bits. They never change, so they are drawn once: pointing
+ * at a tool only moves the few markers that sit on top of them.
+ */
+const Bits = memo(function Bits({ filter }: { filter: number[] }) {
+  return (
+    <div className="bits">
+      {filter.map((order, i) => (
+        <span key={i} className="bit" data-set={order !== -1 ? "" : undefined} />
+      ))}
+    </div>
+  );
+});
+
+/**
  * The tools I use, and a working Bloom filter built from them. Point at a tool
  * to see the three bits it sets; type anything to test whether it is in the set.
  */
@@ -61,7 +74,7 @@ export default function ToolFilter({ groups }: { groups: Group[] }) {
     () => (pointed ? positions(normalize(pointed)).sort((a, b) => a - b) : (answer?.bits ?? [])),
     [pointed, answer]
   );
-  const asked = new Set(shown);
+  const probe = shown.join("-");
 
   // The strip is 64 cells wide, or 32 on a narrow screen.
   useEffect(() => {
@@ -81,27 +94,15 @@ export default function ToolFilter({ groups }: { groups: Group[] }) {
     return () => clearTimeout(timer);
   }, [answer]);
 
-  /** Steps from a cell to the nearest probed bit, if a ripple reaches it. */
-  function distance(i: number): number | undefined {
-    let nearest = Infinity;
-    for (const bit of shown) {
-      const dx = Math.abs((i % columns) - (bit % columns));
-      const dy = Math.abs(Math.floor(i / columns) - Math.floor(bit / columns));
-      nearest = Math.min(nearest, Math.max(dx, dy));
-    }
-    return nearest > 0 && nearest <= REACH ? nearest : undefined;
-  }
-
   return (
     <>
-      <dl>
+      <div className="shelf">
         {groups.map((group) => (
-          <div key={group.group} className="row">
-            <dt>{group.group}</dt>
-            <dd className="row-note">
-              {group.items.map((tool, i) => (
-                <Fragment key={tool}>
-                  {i > 0 && ", "}
+          <div key={group.group}>
+            <h3 className="shelf-name">{group.group}</h3>
+            <ul>
+              {group.items.map((tool) => (
+                <li key={tool}>
                   <button
                     type="button"
                     className="tool"
@@ -113,14 +114,14 @@ export default function ToolFilter({ groups }: { groups: Group[] }) {
                   >
                     {tool}
                   </button>
-                </Fragment>
+                </li>
               ))}
-            </dd>
+            </ul>
           </div>
         ))}
-      </dl>
+      </div>
 
-      <div className="mt-6">
+      <div className="filter">
         <div className="js-only flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <label htmlFor={inputId}>Do I use it? Ask the filter.</label>
           <input
@@ -137,20 +138,19 @@ export default function ToolFilter({ groups }: { groups: Group[] }) {
           />
         </div>
 
-        <div className="bits mt-3.5" aria-hidden="true" key={shown.join("-")}>
-          {filter.map((order, i) => {
-            const d = asked.has(i) ? undefined : distance(i);
-            return (
+        <div className="bit-strip mt-3.5" aria-hidden="true">
+          <Bits filter={filter} />
+          <div className="bits probes">
+            {shown.map((bit) => (
+              // Keyed by the whole question, so asking again plays the pulse again.
               <span
-                key={i}
-                className="bit"
-                data-set={order !== -1 ? "" : undefined}
-                data-asked={asked.has(i) ? "" : undefined}
-                data-ripple={d === undefined ? undefined : ""}
-                style={d === undefined ? undefined : ({ "--d": d } as React.CSSProperties)}
+                key={`${probe}:${bit}`}
+                className="probe"
+                data-set={filter[bit] !== -1 ? "" : undefined}
+                style={{ gridColumn: (bit % columns) + 1, gridRow: Math.floor(bit / columns) + 1 }}
               />
-            );
-          })}
+            ))}
+          </div>
         </div>
 
         <div className="caption mt-3 sm:flex sm:items-start sm:justify-between sm:gap-6">

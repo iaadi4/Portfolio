@@ -1,10 +1,10 @@
 import Image from "next/image";
-import BitField from "@/components/BitField";
+import Arrival from "@/components/Arrival";
 import type { Command } from "@/components/CommandMenu";
 import CopyEmail from "@/components/CopyEmail";
-import Dot from "@/components/Dot";
 import GitHubCalendar from "@/components/GitHubCalendar";
 import Header from "@/components/Header";
+import Spans, { type Span } from "@/components/Spans";
 import ToolFilter from "@/components/ToolFilter";
 import Work from "@/components/Work";
 import { ArrowIcon } from "@/components/icons";
@@ -20,6 +20,10 @@ import {
   slug,
   type Role,
 } from "@/lib/data";
+
+// Rebuilt once a day for the activity chart, whether or not its requests got
+// through this time: a failed attempt must not leave the page frozen.
+export const revalidate = 86400;
 
 const { profiles } = DATA;
 
@@ -77,18 +81,13 @@ function month(value: string): string {
 
 const period = (role: Role) => `${month(role.start)} – ${role.end ? month(role.end) : "Present"}`;
 
-function Mark({ src, inline }: { src: string; inline?: boolean }) {
-  return (
-    <Image
-      src={src}
-      alt=""
-      width={16}
-      height={16}
-      unoptimized={src.endsWith(".svg")}
-      className={inline ? "mark mark-inline" : "mark"}
-    />
-  );
+/** "2026-08" as months since year 0, the unit the time axis counts in. */
+function months(value: string): number {
+  const [year, m] = value.split("-").map(Number);
+  return year * 12 + m - 1;
 }
+
+const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 /** A name in running text, with its logo in front. */
 function Mention({
@@ -100,7 +99,16 @@ function Mention({
   href?: string;
   children: React.ReactNode;
 }) {
-  const mark = <Mark src={logo} inline />;
+  const mark = (
+    <Image
+      src={logo}
+      alt=""
+      width={16}
+      height={16}
+      unoptimized={logo.endsWith(".svg")}
+      className="mark mark-inline"
+    />
+  );
   return href ? (
     <a href={href} className="mention">
       {mark}
@@ -114,65 +122,46 @@ function Mention({
   );
 }
 
-/** A band of the page: its name in the left rail, its rows beside it. */
-function Band({
+/** A part of the page: its heading, a link to more of the same, and what it holds. */
+function Part({
   id,
   title,
+  note,
   more,
+  flush,
   children,
 }: {
   id: string;
   title: string;
+  note?: string;
   /** `name` is for a label that says too little out of context. */
   more?: { label: React.ReactNode; name?: string; href: string };
+  /** What it holds starts right under the rule, with no gap. */
+  flush?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="band">
-      <div className="rail">
-        <h2 id={`${id}-title`} className="label">
-          {title}
-        </h2>
+    <section id={id} aria-labelledby={`${id}-title`} className="frame part">
+      <header className="part-head">
+        <div>
+          <h2 id={`${id}-title`}>{title}</h2>
+          {note && <p className="part-note">{note}</p>}
+        </div>
         {more && (
-          <a href={more.href} className="rail-link" aria-label={more.name}>
-            {more.label}
+          <a href={more.href} className="more" aria-label={more.name}>
+            <span>{more.label}</span>
             <ArrowIcon />
           </a>
         )}
-      </div>
-      <div className="min-w-0">{children}</div>
+      </header>
+      <div className={flush ? undefined : "part-body"}>{children}</div>
     </section>
-  );
-}
-
-/** A row that is one outside link. */
-function LinkRow({
-  href,
-  label,
-  note,
-  logo,
-}: {
-  href: string;
-  label: string;
-  note: React.ReactNode;
-  logo?: string;
-}) {
-  return (
-    <li className="row">
-      <span className="row-main">
-        {logo && <Mark src={logo} />}
-        <a href={href} className="row-link">
-          {label}
-          <ArrowIcon />
-        </a>
-      </span>
-      <span className="row-note">{note}</span>
-    </li>
   );
 }
 
 export default function Home() {
   const [tutedude, draviya] = DATA.experience;
+  const { education } = DATA;
   const updated = process.env.LAST_UPDATED
     ? new Date(`${process.env.LAST_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
         day: "numeric",
@@ -182,36 +171,58 @@ export default function Home() {
       })
     : null;
 
+  const today = new Date();
+  const now = today.getUTCFullYear() * 12 + today.getUTCMonth() + today.getUTCDate() / 31;
+
+  const spans: Span[] = [
+    ...DATA.experience.map((role) => ({
+      name: role.company,
+      note: role.role,
+      when: period(role),
+      logo: role.logo,
+      href: role.href,
+      start: months(role.start),
+      // A role lasts to the end of its final month.
+      end: role.end ? months(role.end) + 1 : undefined,
+    })),
+    {
+      id: "education",
+      name: education.school,
+      note: education.degree,
+      when: education.date,
+      logo: education.logo,
+      // Only the years are known, so the line runs from the middle of one to the middle of the other.
+      start: education.from * 12 + 6,
+      due: education.to * 12 + 6,
+    },
+  ];
+
   return (
-    <div id="top" className="relative isolate overflow-x-clip">
+    <div id="top">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
         }}
       />
-      <BitField />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
 
-      <Header name={DATA.name} commands={commands} email={EMAIL} />
+      <Header name={DATA.name} avatar={AVATAR} commands={commands} email={EMAIL} />
 
-      <main id="main" className="frame">
-        <section id="intro" aria-labelledby="intro-title" className="band band-first">
-          <div className="rail intro-id">
-            <Image src={AVATAR} alt="" width={72} height={72} priority className="avatar" />
-            <div>
-              <h1 id="intro-title" className="intro-name">
-                {DATA.name}
-              </h1>
-              <p className="text-sm text-muted">{DATA.title}</p>
-            </div>
-          </div>
+      <main id="main">
+        <section id="intro" className="frame hero">
+          <p className="statement">
+            I build backends,
+            <br />
+            and the web apps
+            <br />
+            that run on them.
+          </p>
 
-          <div className="min-w-0">
-            <p className="statement">I build backends, and the web apps that run on them.</p>
-            <p className="mt-5 text-pretty">
+          <div className="hero-side">
+            <p className="lede">
               I’m a founding engineer at{" "}
               <Mention logo={draviya.logo} href={draviya.href}>
                 Draviya
@@ -220,14 +231,14 @@ export default function Home() {
               <Mention logo={tutedude.logo} href={tutedude.href}>
                 Tutedude
               </Mention>
-              , in my final year at <Mention logo={DATA.education.logo}>IIIT Ranchi</Mention>.
-              Lately I’m deep in DevOps and agentic AI, and I{" "}
+              , in my final year at <Mention logo={education.logo}>IIIT Ranchi</Mention>. Lately
+              I’m deep in DevOps and agentic AI, and I{" "}
               <a href="#writing" className="link">
                 write about how backends work
               </a>
               .
             </p>
-            <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2">
+            <p className="mt-6 flex flex-wrap items-center gap-2">
               <a href={`mailto:${EMAIL}`} className="button button-solid">
                 Email me
               </a>
@@ -247,9 +258,13 @@ export default function Home() {
           </div>
         </section>
 
-        <Band
+        <Arrival article={DATA.writing[0].href} />
+
+        <Part
           id="work"
           title="Work"
+          flush
+          note={`${COUNT[DATA.projects.length] ?? DATA.projects.length} projects, each drawn as the path its data takes.`}
           more={{
             label: (
               <>
@@ -260,43 +275,13 @@ export default function Home() {
           }}
         >
           <Work projects={DATA.projects} />
-        </Band>
+        </Part>
 
-        <Band id="experience" title="Experience">
-          <ul>
-            {DATA.experience.map((role) => (
-              <li key={role.company} className="row row-dated">
-                <span className="row-main">
-                  <Mark src={role.logo} />
-                  <a href={role.href} className="row-link">
-                    {role.company}
-                    <ArrowIcon />
-                  </a>
-                </span>
-                <span className="row-note">
-                  {!role.end && <Dot label="Current" />}
-                  {role.role}
-                </span>
-                <span className="row-when">{period(role)}</span>
-              </li>
-            ))}
-          </ul>
-        </Band>
+        <Part id="experience" title="Experience" flush>
+          <Spans spans={spans} now={now} />
+        </Part>
 
-        <Band id="education" title="Education">
-          <ul>
-            <li className="row row-dated">
-              <span className="row-main">
-                <Mark src={DATA.education.logo} />
-                {DATA.education.school}
-              </span>
-              <span className="row-note">{DATA.education.degree}</span>
-              <span className="row-when">{DATA.education.date}</span>
-            </li>
-          </ul>
-        </Band>
-
-        <Band
+        <Part
           id="writing"
           title="Writing"
           more={{
@@ -308,23 +293,23 @@ export default function Home() {
             href: profiles.medium,
           }}
         >
-          <ul>
+          <ul className="posts">
             {DATA.writing.map((post) => (
-              <li key={post.href} className="row row-tall">
-                <span className="min-w-0">
-                  <a href={post.href} className="row-link">
+              <li key={post.href} className="post">
+                <h3 className="post-title">
+                  <a href={post.href}>
                     {post.title}
                     <ArrowIcon />
                   </a>
-                  <span className="row-sub">{post.summary}</span>
-                </span>
-                <span className="row-when">{post.date}</span>
+                </h3>
+                <p className="post-about">{post.summary}</p>
+                <p className="post-when">{post.date}</p>
               </li>
             ))}
           </ul>
-        </Band>
+        </Part>
 
-        <Band
+        <Part
           id="stack"
           title="Stack"
           more={{
@@ -334,9 +319,9 @@ export default function Home() {
           }}
         >
           <ToolFilter groups={DATA.skills} />
-        </Band>
+        </Part>
 
-        <Band
+        <Part
           id="activity"
           title="Activity"
           more={{
@@ -346,61 +331,51 @@ export default function Home() {
           }}
         >
           <GitHubCalendar />
-        </Band>
+        </Part>
 
-        <Band id="contact" title="Contact">
-          <ul>
-            <li className="row">
-              <span className="row-main">
-                <a href={`mailto:${EMAIL}`} className="row-link">
-                  Email
+        <Part id="contact" title="Contact">
+          <p className="reach">
+            <a href={`mailto:${EMAIL}`} className="reach-mail">
+              {EMAIL}
+            </a>
+            <CopyEmail email={EMAIL} />
+          </p>
+          <ul className="reach-links">
+            {[
+              ["GitHub", profiles.github],
+              ["LinkedIn", profiles.linkedin],
+              ["X", profiles.x],
+              ["LeetCode", profiles.leetcode],
+              ["Codeforces", profiles.codeforces],
+              ["CodeChef", profiles.codechef],
+            ].map(([label, href]) => (
+              <li key={label}>
+                <a href={href} className="more">
+                  {label}
+                  <ArrowIcon />
                 </a>
-              </span>
-              <span className="row-note flex items-center justify-end gap-1">
-                {EMAIL}
-                <CopyEmail email={EMAIL} />
-              </span>
-            </li>
-            <LinkRow href={profiles.github} label="GitHub" note={`@${GITHUB_USER}`} />
-            <LinkRow href={profiles.linkedin} label="LinkedIn" note="adityasingh40675" />
-            <LinkRow href={profiles.x} label="X" note="@iaadi8" />
-            <li className="row">
-              <span className="row-main">Problem solving</span>
-              <span className="row-note">
-                <a href={profiles.leetcode} className="link">
-                  LeetCode
-                </a>
-                ,{" "}
-                <a href={profiles.codeforces} className="link">
-                  Codeforces
-                </a>{" "}
-                and{" "}
-                <a href={profiles.codechef} className="link">
-                  CodeChef
-                </a>
-              </span>
-            </li>
+              </li>
+            ))}
           </ul>
-        </Band>
+        </Part>
       </main>
 
-      <footer className="frame colophon">
-        <div className="band">
-          <p className="rail">© {new Date().getFullYear()} {DATA.name}</p>
-          <div className="min-w-0">
-            <p className="text-pretty">
-              The field at the top of this page is Rule 90, a cellular automaton: every cell is
-              the XOR of its two neighbours in the row above. Run a cursor or a finger across it
-              to set more bits.
-            </p>
-            <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
-              {updated && <span>Last updated {updated}</span>}
-              <a href={SOURCE} className="foot-link">
-                Source
-                <ArrowIcon />
-              </a>
-            </p>
-          </div>
+      <footer className="frame">
+        <div className="colophon">
+        <p>
+          © {today.getUTCFullYear()} {DATA.name}
+        </p>
+        <p className="text-pretty">
+          The chart at the top is your browser’s own record of loading this page. It is read on
+          your device and stays there.
+        </p>
+        <p className="colophon-end">
+          {updated && <span>Last updated {updated}</span>}
+          <a href={SOURCE} className="more">
+            Source
+            <ArrowIcon />
+          </a>
+        </p>
         </div>
       </footer>
     </div>
