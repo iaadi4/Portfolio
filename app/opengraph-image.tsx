@@ -1,8 +1,10 @@
 import { ImageResponse } from "next/og";
 import { buildFilter } from "@/lib/bloom";
-import { DATA, TOOLS } from "@/lib/data";
+import { DATA, SITE_URL, TOOLS } from "@/lib/data";
 
-export const alt = `${DATA.name}. ${DATA.headline}`;
+const TAGLINE = "I build backends, and the web apps that run on them.";
+
+export const alt = `${DATA.name}. ${TAGLINE}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,12 +20,16 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 68,
-          background: "#fafafa",
-          color: "#18181b",
+          background: "#faf9f6",
+          color: "#2e2c28",
         }}
       >
-        <div style={{ fontSize: 66, lineHeight: 1.1, letterSpacing: "-0.03em", maxWidth: 960 }}>
-          {DATA.headline}
+        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 30 }}>
+          <div>{DATA.name}</div>
+          <div style={{ color: "#6c675f" }}>{new URL(SITE_URL).host.replace("www.", "")}</div>
+        </div>
+        <div style={{ fontSize: 60, lineHeight: 1.1, letterSpacing: "-0.03em", maxWidth: 900 }}>
+          {TAGLINE}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 5, width: 1064 }}>
           {bits.map((b, i) => (
@@ -33,7 +39,7 @@ export default function OpenGraphImage() {
                 width: 28,
                 height: 28,
                 borderRadius: 5,
-                background: b === -1 ? "#ebebef" : "#4f39f6",
+                background: b === -1 ? "#ebe8e1" : "#4f39f6",
               }}
             />
           ))}

@@ -1,43 +1,59 @@
 @import "tailwindcss";
 
-/* Indigo means "on" or "act": a set bit, a current role, a link, a main button. */
+/*
+  A narrow column of plain rows on warm paper.
+  Indigo means "on": a set bit, a day with commits, a pixel of the header field.
+  Green marks what is running now: a live project, a current role.
+*/
 @theme {
-  --font-sans: var(--font-host), ui-sans-serif, system-ui, sans-serif;
-  --color-paper: #fafafa;
-  --color-ink: #18181b;
-  --color-muted: #5f5f6b;
-  --color-edge: #dcdce2;
-  --color-off: #ebebef;
-  --color-on: #4f39f6;
-  --color-on-soft: #c3c0fb;
+  --font-sans: var(--font-text), ui-sans-serif, system-ui, sans-serif;
+  --color-paper: light-dark(#faf9f6, #0b0b0d);
+  --color-ink: light-dark(#2e2c28, #ecebe7);
+  --color-muted: light-dark(#6c675f, #a3a098);
+  --color-faint: light-dark(#a8a39a, #65635d);
+  --color-line: light-dark(#e6e2da, #29292d);
+  --color-surface: light-dark(#f0eee8, #18181b);
+  --color-off: light-dark(#ebe8e1, #1c1c20);
+  --color-on: light-dark(#4f39f6, #8d84ff);
+  --color-on-soft: light-dark(#cdc9fb, #37327f);
+  --color-good: light-dark(#2f9a55, #4cc07a);
 }
 
 @layer base {
+  :root {
+    color-scheme: light dark;
+    /* How far down the page the header sits; the field above it scales with this. */
+    --top: clamp(7.5rem, 26vw, 14.5rem);
+  }
+
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
   html {
     background: var(--color-paper);
     color: var(--color-ink);
-    color-scheme: light;
     -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    line-height: 1.6;
-  }
-
-  h1,
-  h2,
-  h3 {
-    line-height: 1.3;
+    font-size: 0.96875rem;
+    line-height: 1.75;
+    letter-spacing: -0.006em;
   }
 
   ::selection {
-    background: var(--color-on);
-    color: #fff;
+    background: color-mix(in oklab, var(--color-on) 24%, transparent);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-on);
-    outline-offset: 3px;
+    outline-offset: 2px;
     border-radius: 4px;
   }
 
@@ -49,131 +65,11 @@
 }
 
 @layer components {
-  .link {
-    text-decoration-line: underline;
-    text-decoration-color: var(--color-on-soft);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.22em;
-    transition: text-decoration-color 0.15s, color 0.15s;
-  }
-
-  .link:hover {
-    color: var(--color-on);
-    text-decoration-color: currentColor;
-  }
-
-  .wrap {
+  .frame {
     width: 100%;
-    max-width: 72rem;
+    max-width: 44rem;
     margin-inline: auto;
-    padding-inline: clamp(1.25rem, 4vw, 2rem);
-  }
-
-  .panel {
-    border: 1px solid var(--color-edge);
-    border-radius: 1.25rem;
-    background: #fff;
-  }
-
-  .button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    padding: 0 1.125rem;
-    border: 1px solid var(--color-edge);
-    border-radius: 0.625rem;
-    background: #fff;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.15s, border-color 0.15s;
-  }
-
-  .button:hover {
-    border-color: var(--color-muted);
-  }
-
-  .button-primary {
-    border-color: transparent;
-    background: var(--color-on);
-    color: #fff;
-  }
-
-  .button-primary:hover {
-    border-color: transparent;
-    background: #3d28d8;
-  }
-
-  .button-dark {
-    border-color: transparent;
-    background: var(--color-ink);
-    color: #fff;
-  }
-
-  .button-dark:hover {
-    border-color: transparent;
-    background: #3a3a42;
-  }
-
-  .button-ghost {
-    border-color: rgb(255 255 255 / 0.45);
-    background: transparent;
-    color: #fff;
-  }
-
-  .button-ghost:hover {
-    border-color: #fff;
-  }
-
-  /* A project's pipeline: a run of steps joined by a line */
-  .steps {
-    display: grid;
-    gap: 0.625rem;
-    font-size: 0.9375rem;
-  }
-
-  .steps li {
-    position: relative;
-    padding-left: 1.625rem;
-  }
-
-  .steps li::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 0.4em;
-    width: 0.75rem;
-    height: 0.75rem;
-    border-radius: 3px;
-    background: var(--color-on-soft);
-  }
-
-  .steps li:last-child::before {
-    background: var(--color-on);
-  }
-
-  .steps li:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    left: calc(0.375rem - 1px);
-    top: calc(0.4em + 0.75rem);
-    bottom: calc(-0.625rem - 0.4em);
-    width: 2px;
-    background: var(--color-on-soft);
-  }
-
-  .contact {
-    background: var(--color-on);
-    color: #fff;
-  }
-
-  .contact :focus-visible {
-    outline-color: #fff;
-  }
-
-  .contact ::selection {
-    background: #fff;
-    color: var(--color-on);
+    padding-inline: clamp(1.25rem, 5vw, 2rem);
   }
 
   .skip-link {
@@ -181,33 +77,410 @@
     left: 1rem;
     top: -4rem;
     z-index: 10;
-    padding: 0.5rem 1rem;
+    padding: 0.375rem 0.875rem;
     border-radius: 0.5rem;
     background: var(--color-ink);
-    color: #fff;
+    color: var(--color-paper);
   }
 
   .skip-link:focus {
     top: 1rem;
   }
 
-  /* The Bloom filter: 32 x 8 bits, or 16 x 16 beside the headline */
+  /* The dithered field behind the top of the page */
+  .field {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    width: 100%;
+    height: calc(var(--top) * 2.6);
+    color: var(--color-on);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.4s ease-out;
+  }
+
+  .field[data-ready] {
+    opacity: 1;
+  }
+
+  /* Header */
+  .masthead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--top);
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.375rem 0.625rem;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    transition: color 0.15s;
+  }
+
+  .nav-link:hover {
+    color: var(--color-ink);
+  }
+
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+  }
+
+  .icon-button:hover {
+    color: var(--color-ink);
+    background: color-mix(in oklab, var(--color-ink) 6%, transparent);
+  }
+
+  .theme-toggle .sun {
+    display: none;
+  }
+
+  :root[data-theme="dark"] .theme-toggle .sun {
+    display: block;
+  }
+
+  :root[data-theme="dark"] .theme-toggle .moon {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .theme-toggle .sun {
+      display: block;
+    }
+
+    :root:not([data-theme="light"]) .theme-toggle .moon {
+      display: none;
+    }
+  }
+
+  .avatar {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1px var(--color-line),
+      0 8px 18px -8px rgb(0 0 0 / 0.3);
+  }
+
+  /* Links in running text: a quiet underline that wakes up on hover */
+  .link,
+  .mention > span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    text-decoration-color: var(--color-faint);
+    transition: text-decoration-color 0.15s;
+  }
+
+  .link:hover,
+  .mention:hover > span {
+    text-decoration-color: var(--color-on);
+  }
+
+  .mention {
+    white-space: nowrap;
+  }
+
+  /* A 16px logo or app icon */
+  .mark {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 0.25rem;
+    background: #fff;
+    object-fit: contain;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-ink) 9%, transparent);
+  }
+
+  .mark-inline {
+    display: inline-block;
+    margin-right: 0.375rem;
+    vertical-align: -0.14em;
+  }
+
+  /* Sections: a small label, then rows */
+  .section {
+    margin-top: 4rem;
+    scroll-margin-top: 2rem;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .label {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  /* Small text controls beside a label: a link, or a pressed/unpressed pair */
+  .more {
+    padding: 0.3125rem 0.5rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.125rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+  }
+
+  a.more {
+    color: var(--color-ink);
+  }
+
+  a.more:last-child {
+    margin-right: -0.5rem;
+  }
+
+  .more:hover {
+    color: var(--color-ink);
+  }
+
+  a.more:hover {
+    background: var(--color-surface);
+  }
+
+  .more[aria-pressed="true"] {
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .row {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    column-gap: 1.5rem;
+    padding-block: 0.4375rem;
+    line-height: 1.5rem;
+  }
+
+  /* The hover highlight reaches a little past the column on both sides */
+  .row::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.75rem;
+    z-index: -1;
+    border-radius: 0.625rem;
+    background: var(--color-surface);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  @media (hover: hover) {
+    .row:has(.row-link):hover::before {
+      opacity: 1;
+    }
+  }
+
+  .row-main {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  /* The name is the link, and it covers the whole row (or card) */
+  .row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0 -0.75rem;
+  }
+
+  .row-link svg {
+    display: inline;
+    margin-left: 0.4375rem;
+    vertical-align: 0.02em;
+    color: var(--color-faint);
+    transition: color 0.15s, transform 0.15s;
+  }
+
+  .row:hover .row-link svg,
+  .card:hover .row-link svg {
+    color: var(--color-ink);
+    transform: translate(1px, -1px);
+  }
+
+  .row-note,
+  .row-when {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    text-align: right;
+  }
+
+  .row-when {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .row-dated .row-note {
+    flex: 1;
+  }
+
+  .row-dated .row-when {
+    width: 9.25rem;
+    margin-left: -0.5rem;
+  }
+
+  @media (max-width: 39.99rem) {
+    .row {
+      flex-direction: column;
+      padding-block: 0.625rem;
+    }
+
+    .row-note,
+    .row-when {
+      text-align: left;
+    }
+
+    /* Name and dates on one line, the role beneath */
+    .row-dated {
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+
+    .row-dated .row-note {
+      grid-area: 2 / 1 / auto / -1;
+    }
+
+    .row-dated .row-when {
+      grid-area: 1 / 2;
+      width: auto;
+      margin: 0;
+    }
+  }
+
+  .chip {
+    position: relative;
+    z-index: 1;
+    padding: 0.1875rem 0.4375rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.4375rem;
+    background: var(--color-paper);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--color-muted);
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .chip:hover {
+    border-color: var(--color-faint);
+    color: var(--color-ink);
+  }
+
+  .live {
+    display: inline-block;
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-right: 0.5rem;
+    border-radius: 50%;
+    background: var(--color-good);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-good) 24%, transparent);
+    vertical-align: 0.09em;
+  }
+
+  /* Grid view of the work */
+  .card {
+    position: relative;
+    line-height: 1.5rem;
+  }
+
+  .card .row-link::after {
+    inset: 0;
+  }
+
+  .shot {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    transition: border-color 0.15s;
+  }
+
+  .card:hover .shot {
+    border-color: var(--color-faint);
+  }
+
+  /* Small print under the two charts */
+  .caption {
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+    color: var(--color-muted);
+  }
+
+  .try {
+    color: var(--color-muted);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .try:hover {
+    color: var(--color-ink);
+  }
+
+  .ask {
+    flex: 1 1 12rem;
+    height: 2.5rem;
+    padding-inline: 0.75rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background: var(--color-surface);
+    font-size: 1rem;
+    transition: border-color 0.15s;
+  }
+
+  .ask::placeholder {
+    color: var(--color-muted);
+  }
+
+  .ask:hover {
+    border-color: var(--color-line);
+  }
+
+  @media (min-width: 40rem) {
+    .ask {
+      flex: 0 1 15.5rem;
+      height: 2.125rem;
+      font-size: 0.875rem;
+    }
+  }
+
+  /* The Bloom filter: 256 bits, as 64 x 4 (32 x 8 on small screens) */
   .bits {
     display: grid;
     grid-template-columns: repeat(32, 1fr);
-    gap: clamp(2px, 0.5vw, 5px);
+    gap: 2px;
   }
 
-  @media (min-width: 64rem) {
+  @media (min-width: 40rem) {
     .bits {
-      grid-template-columns: repeat(16, 1fr);
-      gap: 4px;
+      grid-template-columns: repeat(64, 1fr);
+      gap: 2.5px;
     }
   }
 
   .bit {
     aspect-ratio: 1;
-    border-radius: 18%;
+    border-radius: 22%;
     background: var(--color-off);
     transition: background-color 0.18s, box-shadow 0.18s;
   }
@@ -217,34 +490,18 @@
   }
 
   .bit[data-asked] {
-    box-shadow: inset 0 0 0 2px var(--color-ink);
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
   }
 
   .bit[data-set][data-asked] {
     background: var(--color-on);
-    box-shadow: none;
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-on) 28%, transparent);
   }
 
-  /* On load, tools are added to the filter one at a time. */
-  @media (prefers-reduced-motion: no-preference) {
-    .bits:not([data-asking]) .bit[data-set] {
-      animation: set-bit 0.7s calc(250ms + var(--order) * 45ms) ease-out backwards;
-    }
-  }
-
-  @keyframes set-bit {
-    from {
-      background: var(--color-off);
-    }
-    25% {
-      background: var(--color-on);
-    }
-  }
-
-  /* GitHub activity */
+  /* GitHub activity: a column a week */
   .weeks {
     display: flex;
-    gap: clamp(2px, 0.35vw, 3px);
+    gap: clamp(1.5px, 0.45vw, 3px);
   }
 
   .week {
@@ -257,23 +514,74 @@
 
   .day {
     aspect-ratio: 1;
-    border-radius: 18%;
+    border-radius: 22%;
     background: var(--color-off);
   }
 
   .day[data-level="1"] {
-    background: #cfccfc;
+    background: color-mix(in oklab, var(--color-on) 28%, var(--color-off));
   }
 
   .day[data-level="2"] {
-    background: #a29bf9;
+    background: color-mix(in oklab, var(--color-on) 52%, var(--color-off));
   }
 
   .day[data-level="3"] {
-    background: #7668f7;
+    background: color-mix(in oklab, var(--color-on) 76%, var(--color-off));
   }
 
   .day[data-level="4"] {
     background: var(--color-on);
+  }
+
+  /* Footer */
+  .foot-link {
+    transition: color 0.15s;
+  }
+
+  .foot-link:hover {
+    color: var(--color-ink);
+  }
+
+  .copy-button {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s;
+  }
+
+  .copy-button:hover {
+    color: var(--color-ink);
+    background: var(--color-surface);
+  }
+
+  /* Fingers get larger targets than cursors */
+  @media (pointer: coarse) {
+    .icon-button {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .more,
+    .try {
+      padding-block: 0.5625rem;
+    }
+
+    .chip {
+      padding-block: 0.375rem;
+    }
+
+    .copy-button {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .foot-link {
+      display: inline-block;
+      padding-block: 0.5rem;
+    }
   }
 }

@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CheckIcon, CopyIcon } from "@/components/icons";
 
 export default function CopyEmail({ email }: { email: string }) {
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
     if (state === "idle") return;
-    const timer = setTimeout(() => setState("idle"), 2500);
+    const timer = setTimeout(() => setState("idle"), 2200);
     return () => clearTimeout(timer);
   }, [state]);
 
@@ -21,14 +22,20 @@ export default function CopyEmail({ email }: { email: string }) {
   }
 
   return (
-    <button type="button" onClick={copy} className="button button-ghost">
-      <span aria-live="polite">
-        {state === "copied"
-          ? "Address copied"
-          : state === "failed"
-            ? "Select it to copy"
-            : "Copy address"}
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        className="copy-button js-only"
+        aria-label="Copy email address"
+        title="Copy email address"
+      >
+        {state === "copied" ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+      </button>
+      <span className="sr-only" role="status">
+        {state === "copied" && "Address copied"}
+        {state === "failed" && `Couldn’t copy. The address is ${email}`}
       </span>
-    </button>
+    </>
   );
 }

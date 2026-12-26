@@ -1,30 +1,33 @@
 import Image from "next/image";
-import { ArrowIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
-import CodeChefIcon from "@/components/icons/CodeChefIcon";
-import CodeforcesIcon from "@/components/icons/CodeforcesIcon";
-import LeetCodeIcon from "@/components/icons/LeetCodeIcon";
+import Link from "next/link";
 import CopyEmail from "@/components/CopyEmail";
+import DitherField from "@/components/DitherField";
+import Dot from "@/components/Dot";
 import GitHubCalendar from "@/components/GitHubCalendar";
-import ProjectCard from "@/components/ProjectCard";
-import Timeline from "@/components/Timeline";
+import ThemeToggle from "@/components/ThemeToggle";
 import ToolFilter from "@/components/ToolFilter";
-import { buildFilter } from "@/lib/bloom";
-import { AVATAR, BLOOM_ARTICLE, DATA, EMAIL, SITE_URL, TOOLS } from "@/lib/data";
+import Work from "@/components/Work";
+import { ArrowIcon, GitHubIcon, LinkedInIcon, XIcon } from "@/components/icons";
+import {
+  AVATAR,
+  BLOOM_ARTICLE,
+  DATA,
+  EMAIL,
+  GITHUB_USER,
+  SITE_URL,
+  SOURCE,
+  TOOLS,
+  type Role,
+} from "@/lib/data";
 
 const NAV = [
+  { href: "#work", label: "Work" },
   { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
   { href: "#writing", label: "Writing" },
+  { href: "#stack", label: "Stack" },
 ];
 
-const ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
-  GitHub: GitHubIcon,
-  LinkedIn: LinkedInIcon,
-  X: XIcon,
-  LeetCode: LeetCodeIcon,
-  Codeforces: CodeforcesIcon,
-  CodeChef: CodeChefIcon,
-};
+const { profiles } = DATA;
 
 const personSchema = {
   "@context": "https://schema.org",
@@ -35,276 +38,345 @@ const personSchema = {
   email: `mailto:${EMAIL}`,
   jobTitle: "Software Engineer",
   worksFor: { "@type": "Organization", name: "Draviya", url: "https://draviya.com" },
-  affiliation: { "@type": "CollegeOrUniversity", name: "IIIT Ranchi" },
+  affiliation: { "@type": "CollegeOrUniversity", name: DATA.education.school },
   knowsAbout: TOOLS,
-  sameAs: DATA.profiles.map((p) => p.href),
+  sameAs: Object.values(profiles),
 };
+
+/** "2026-08" to "Aug 2026". */
+function month(value: string): string {
+  const [year, m] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, m - 1)).toLocaleDateString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+const period = (role: Role) => `${month(role.start)} – ${role.end ? month(role.end) : "Present"}`;
+
+function Mark({ src, inline }: { src: string; inline?: boolean }) {
+  return (
+    <Image
+      src={src}
+      alt=""
+      width={16}
+      height={16}
+      unoptimized={src.endsWith(".svg")}
+      className={inline ? "mark mark-inline" : "mark"}
+    />
+  );
+}
+
+/** A name in running text, with its logo in front. */
+function Mention({
+  logo,
+  href,
+  children,
+}: {
+  logo: string;
+  href?: string;
+  children: React.ReactNode;
+}) {
+  const mark = <Mark src={logo} inline />;
+  return href ? (
+    <a href={href} className="mention">
+      {mark}
+      <span>{children}</span>
+    </a>
+  ) : (
+    <span className="whitespace-nowrap">
+      {mark}
+      {children}
+    </span>
+  );
+}
 
 function Section({
   id,
   title,
+  more,
   children,
 }: {
   id: string;
   title: string;
+  more?: { label: string; name: string; href: string };
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mt-24 scroll-mt-24 sm:mt-32">
-      <h2
-        id={`${id}-title`}
-        className="mb-8 text-[clamp(1.75rem,4vw,2.25rem)] font-semibold tracking-[-0.025em]"
-      >
-        {title}
-      </h2>
+    <section id={id} aria-labelledby={`${id}-title`} className="section">
+      <div className="section-head">
+        <h2 id={`${id}-title`} className="label">
+          {title}
+        </h2>
+        {more && (
+          <a href={more.href} className="more" aria-label={more.name}>
+            {more.label}
+          </a>
+        )}
+      </div>
       {children}
     </section>
   );
 }
 
-/** Small drawings for the two articles: header lines, and a set of bits. */
-function HeadersArt() {
-  return (
-    <div aria-hidden="true" className="flex h-full flex-col justify-center gap-2.5 px-8">
-      {[
-        ["28%", "44%"],
-        ["40%", "22%"],
-        ["22%", "58%"],
-        ["34%", "36%"],
-      ].map(([key, value]) => (
-        <div key={key} className="flex gap-2.5">
-          <span className="h-3 rounded-[3px] bg-on" style={{ width: key }} />
-          <span className="h-3 rounded-[3px] bg-on-soft" style={{ width: value }} />
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function BitsArt() {
-  return (
-    <div
-      aria-hidden="true"
-      className="grid h-full grid-cols-12 content-center justify-center gap-1.5 px-8"
-    >
-      {buildFilter(TOOLS)
-        .slice(32, 68)
-        .map((bit, i) => (
-          <span
-            key={i}
-            className={`aspect-square rounded-[18%] ${bit === -1 ? "bg-white" : "bg-on"}`}
-          />
-        ))}
-    </div>
-  );
-}
-
-const ARTICLE_ART = [HeadersArt, BitsArt];
-
 export default function Home() {
+  const [draviya, tutedude] = [DATA.experience[1], DATA.experience[0]];
+  const [seoBoost, , focusOS, ora] = DATA.projects;
+  const updated = process.env.LAST_UPDATED
+    ? new Date(`${process.env.LAST_UPDATED}T00:00:00Z`).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : null;
+
   return (
-    <>
+    <div className="relative isolate overflow-x-clip">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(personSchema).replace(/</g, "\\u003c"),
         }}
       />
+      <DitherField />
       <a href="#main" className="skip-link">
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-10 border-b border-edge bg-paper/90 backdrop-blur-md">
-        <div className="wrap flex h-16 items-center justify-between gap-4">
-          <a href="#top" className="flex items-center gap-3 font-semibold">
-            <Image
-              src={AVATAR}
-              alt=""
-              width={36}
-              height={36}
-              priority
-              className="size-9 rounded-[10px]"
-            />
-            {DATA.name}
+      <header className="frame masthead">
+        <Link href="/" className="font-medium tracking-tight">
+          {DATA.name}
+        </Link>
+        <div className="-mr-2 flex items-center">
+          <nav aria-label="Sections" className="mr-1.5 max-sm:hidden">
+            <ul className="flex">
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href} className="nav-link">
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <a href={profiles.github} className="icon-button" aria-label="GitHub" rel="me">
+            <GitHubIcon size={17} />
           </a>
-          <div className="flex items-center gap-6">
-            <nav aria-label="Sections" className="max-md:hidden">
-              <ul className="flex gap-6">
-                {NAV.map((item) => (
-                  <li key={item.href}>
-                    <a href={item.href} className="block py-2 text-muted hover:text-ink">
-                      {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            <a href="#contact" className="button">
-              Contact
-            </a>
-          </div>
+          <a href={profiles.linkedin} className="icon-button" aria-label="LinkedIn" rel="me">
+            <LinkedInIcon size={16} />
+          </a>
+          <a href={profiles.x} className="icon-button" aria-label="X" rel="me">
+            <XIcon size={15} />
+          </a>
+          <span className="js-only mx-1.5 h-4 w-px bg-line" aria-hidden="true" />
+          <ThemeToggle />
         </div>
       </header>
 
-      <main id="main" className="wrap">
-        <div
-          id="top"
-          className="grid scroll-mt-20 items-center gap-x-16 gap-y-12 pt-12 sm:pt-16 lg:grid-cols-[1fr_28rem] lg:pt-14"
-        >
-          <div>
-            <h1 className="text-[clamp(2.375rem,6.4vw,4rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance">
-              {DATA.headline}
-            </h1>
-            <p className="mt-6 max-w-[50ch] text-lg text-pretty text-muted">{DATA.bio}</p>
-            <ul className="mt-8 flex flex-wrap gap-2.5">
-              <li>
-                <a className="button button-primary" href={`mailto:${EMAIL}`}>
-                  Email me
-                </a>
-              </li>
-              {DATA.profiles.slice(0, 3).map((p) => {
-                const Icon = ICONS[p.label];
-                return (
-                  <li key={p.label}>
-                    <a className="button" href={p.href} rel="me">
-                      <Icon size={17} />
-                      {p.label}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+      <main id="main" className="frame">
+        <section aria-label="About" className="pt-9">
+          <div className="flex items-center gap-3.5">
+            <Image
+              src={AVATAR}
+              alt=""
+              width={56}
+              height={56}
+              priority
+              className="avatar"
+            />
+            <div>
+              <h1 className="text-xl leading-snug font-medium tracking-[-0.02em]">{DATA.name}</h1>
+              <p className="text-sm text-muted">{DATA.title}</p>
+            </div>
           </div>
-          <ToolFilter tools={TOOLS} articleHref={BLOOM_ARTICLE} />
-        </div>
 
-        <Section id="experience" title="Experience and education">
-          <Timeline roles={DATA.experience} education={DATA.education} />
-        </Section>
+          <div className="mt-6 space-y-3.5">
+            <p>
+              I build backends and the web apps that run on them. I’m a founding engineer at{" "}
+              <Mention logo={draviya.logo} href={draviya.href}>
+                Draviya
+              </Mention>{" "}
+              and a software engineering intern at{" "}
+              <Mention logo={tutedude.logo} href={tutedude.href}>
+                Tutedude
+              </Mention>
+              , in my final year at <Mention logo={DATA.education.logo}>IIIT Ranchi</Mention>.
+            </p>
+            <p>
+              Lately I’m deep in DevOps and agentic AI. On the side I build things like{" "}
+              <Mention logo={seoBoost.icon} href={seoBoost.href}>
+                SEO Boost
+              </Mention>
+              ,{" "}
+              <Mention logo={focusOS.icon} href={focusOS.href}>
+                FocusOS
+              </Mention>{" "}
+              and{" "}
+              <Mention logo={ora.icon} href={ora.href}>
+                Ora
+              </Mention>
+              , and I{" "}
+              <a href="#writing" className="link">
+                write about how backends work
+              </a>
+              .
+            </p>
+            <p>
+              You can reach me by{" "}
+              <a href={`mailto:${EMAIL}`} className="link">
+                email
+              </a>
+              , or find me on{" "}
+              <a href={profiles.github} className="link">
+                GitHub
+              </a>
+              ,{" "}
+              <a href={profiles.linkedin} className="link">
+                LinkedIn
+              </a>{" "}
+              and{" "}
+              <a href={profiles.x} className="link">
+                X
+              </a>
+              . I also solve problems on{" "}
+              <a href={profiles.leetcode} className="link">
+                LeetCode
+              </a>
+              ,{" "}
+              <a href={profiles.codeforces} className="link">
+                Codeforces
+              </a>{" "}
+              and{" "}
+              <a href={profiles.codechef} className="link">
+                CodeChef
+              </a>
+              .
+            </p>
+          </div>
+        </section>
 
-        <Section id="projects" title="Projects">
-          <ul className="grid gap-5 md:grid-cols-2">
-            {DATA.projects.map((project) => (
-              <ProjectCard key={project.title} project={project} />
-            ))}
-          </ul>
+        <Work projects={DATA.projects} allHref={`${profiles.github}?tab=repositories`} />
 
-          <h3 className="mt-16 mb-6 text-xl font-semibold tracking-tight">Smaller builds</h3>
-          <ul className="grid gap-x-10 gap-y-8 md:grid-cols-3">
-            {DATA.moreProjects.map((project) => (
-              <li key={project.title} className="border-t-2 border-on-soft pt-4">
-                <h4 className="font-semibold">
-                  <a
-                    className="flex items-center justify-between hover:text-on"
-                    href={project.href}
-                  >
-                    {project.title}
+        <Section id="experience" title="Experience">
+          <ul>
+            {DATA.experience.map((role) => (
+              <li key={role.company} className="row row-dated">
+                <span className="row-main">
+                  <Mark src={role.logo} />
+                  <a href={role.href} className="row-link">
+                    {role.company}
                     <ArrowIcon />
                   </a>
-                </h4>
-                <p className="mt-2 text-[0.9375rem] text-pretty text-muted">
-                  {project.description}
-                </p>
+                </span>
+                <span className="row-note">
+                  {!role.end && <Dot label="Current" />}
+                  {role.role}
+                </span>
+                <span className="row-when">{period(role)}</span>
               </li>
             ))}
           </ul>
         </Section>
 
-        <Section id="writing" title="Writing">
-          <ul className="grid gap-5 md:grid-cols-2">
-            {DATA.writing.map((post, i) => {
-              const Art = ARTICLE_ART[i % ARTICLE_ART.length];
-              return (
-                <li key={post.href}>
-                  <a
-                    href={post.href}
-                    className="panel group flex h-full flex-col overflow-hidden transition-colors hover:border-muted"
-                  >
-                    <div className="h-44 bg-off">
-                      <Art />
-                    </div>
-                    <div className="flex flex-1 flex-col p-6 sm:p-8">
-                      <h3 className="text-xl font-semibold tracking-tight text-balance group-hover:text-on">
-                        {post.title}
-                      </h3>
-                      <p className="mt-3 mb-5 text-pretty text-muted">{post.summary}</p>
-                      <p className="mt-auto flex items-center justify-between text-sm text-muted">
-                        {post.date}, on Medium
-                        <ArrowIcon />
-                      </p>
-                    </div>
-                  </a>
-                </li>
-              );
-            })}
+        <Section id="education" title="Education">
+          <ul>
+            <li className="row row-dated">
+              <span className="row-main">
+                <Mark src={DATA.education.logo} />
+                {DATA.education.school}
+              </span>
+              <span className="row-note">{DATA.education.degree}</span>
+              <span className="row-when">{DATA.education.date}</span>
+            </li>
           </ul>
         </Section>
 
-        <Section id="tools" title="Tools">
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-8 md:grid-cols-3 lg:grid-cols-5">
-            {DATA.skills.map((s) => (
-              <div key={s.group}>
-                <dt className="border-b border-edge pb-3 font-semibold">{s.group}</dt>
-                {s.items.map((item) => (
-                  <dd key={item} className="mt-2.5 text-muted">
-                    {item}
-                  </dd>
-                ))}
+        <Section
+          id="writing"
+          title="Latest writing"
+          more={{ label: "All", name: "All writing on Medium", href: profiles.medium }}
+        >
+          <ul>
+            {DATA.writing.map((post) => (
+              <li key={post.href} className="row">
+                <span>
+                  <a href={post.href} className="row-link">
+                    {post.title}
+                    <ArrowIcon />
+                  </a>
+                </span>
+                <span className="row-when">{post.date}</span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+
+        <Section
+          id="stack"
+          title="Stack"
+          more={{
+            label: "How the filter works",
+            name: "How the filter works: read the article on Medium",
+            href: BLOOM_ARTICLE,
+          }}
+        >
+          <dl>
+            {DATA.skills.map((skill) => (
+              <div key={skill.group} className="row">
+                <dt>{skill.group}</dt>
+                <dd className="row-note">{skill.items.join(", ")}</dd>
               </div>
             ))}
           </dl>
+          <ToolFilter tools={TOOLS} />
         </Section>
 
-        <Section id="activity" title="Activity">
+        <Section
+          id="activity"
+          title="Activity"
+          more={{
+            label: `@${GITHUB_USER}`,
+            name: `${GITHUB_USER} on GitHub`,
+            href: profiles.github,
+          }}
+        >
           <GitHubCalendar />
         </Section>
-
-        <section
-          id="contact"
-          aria-labelledby="contact-title"
-          className="contact mt-24 scroll-mt-24 rounded-[1.25rem] px-6 py-12 sm:mt-32 sm:px-12 sm:py-16"
-        >
-          <h2
-            id="contact-title"
-            className="max-w-[18ch] text-[clamp(2rem,5vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-balance"
-          >
-            Have a hard backend problem? Write to me.
-          </h2>
-          <p className="mt-5 text-lg break-words">
-            <a className="underline decoration-white/50 underline-offset-4 hover:decoration-white" href={`mailto:${EMAIL}`}>
-              {EMAIL}
-            </a>
-          </p>
-          <div className="mt-8 flex flex-wrap gap-2.5">
-            <a className="button" style={{ color: "var(--color-on)" }} href={`mailto:${EMAIL}`}>
-              Email me
-            </a>
-            <CopyEmail email={EMAIL} />
-          </div>
-        </section>
       </main>
 
-      <footer className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-10">
-        <p className="text-muted">{DATA.name}</p>
-        <ul className="-mx-2.5 flex flex-wrap">
-          {DATA.profiles.map((p) => {
-            const Icon = ICONS[p.label];
-            return (
-              <li key={p.label}>
-                <a
-                  className="flex size-11 items-center justify-center text-muted hover:text-ink"
-                  href={p.href}
-                  rel="me"
-                  aria-label={p.label}
-                  title={p.label}
-                >
-                  <Icon size={19} />
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+      <footer className="frame mt-24 pb-14 text-sm text-muted">
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <p>
+            © {new Date().getFullYear()} {DATA.name}
+          </p>
+          <ul className="flex flex-wrap items-center gap-x-5 gap-y-1">
+            <li className="flex items-center gap-0.5">
+              <a href={`mailto:${EMAIL}`} className="foot-link">
+                Email
+              </a>
+              <CopyEmail email={EMAIL} />
+            </li>
+            <li>
+              <a href={profiles.linkedin} className="foot-link">
+                LinkedIn
+              </a>
+            </li>
+            <li>
+              <a href={profiles.github} className="foot-link">
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a href={SOURCE} className="foot-link">
+                Source
+              </a>
+            </li>
+          </ul>
+        </div>
+        {updated && <p className="mt-2 text-[0.8125rem]">Last updated {updated}</p>}
       </footer>
-    </>
+    </div>
   );
 }

@@ -1,9 +1,39 @@
-type IconProps = { size?: number };
+type IconProps = { size?: number; className?: string };
 
-function Solid({ size = 18, d }: IconProps & { d: string }) {
+function Solid({ size = 16, className, d }: IconProps & { d: string }) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      className={className}
+      aria-hidden="true"
+    >
       <path d={d} />
+    </svg>
+  );
+}
+
+function Line({
+  size = 16,
+  className,
+  children,
+}: IconProps & { children: React.ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {children}
     </svg>
   );
 }
@@ -29,18 +59,46 @@ export const XIcon = (p: IconProps) => (
   />
 );
 
-export const ArrowIcon = ({ size = 16 }: IconProps) => (
+/** Marks a link that leaves the site. */
+export const ArrowIcon = ({ size = 12, className }: IconProps) => (
   <svg
-    viewBox="0 0 16 16"
+    viewBox="0 0 12 12"
     width={size}
     height={size}
     fill="none"
     stroke="currentColor"
-    strokeWidth="1.6"
+    strokeWidth="1.3"
     strokeLinecap="round"
     strokeLinejoin="round"
+    className={className}
     aria-hidden="true"
   >
-    <path d="M4.5 11.5l7-7M5.75 4.5h5.75v5.75" />
+    <path d="M3 9l6-6M4.25 3H9v4.75" />
   </svg>
+);
+
+export const MoonIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z" />
+  </Line>
+);
+
+export const SunIcon = (p: IconProps) => (
+  <Line {...p}>
+    <circle cx="12" cy="12" r="3.8" />
+    <path d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.35 1.35M17.15 17.15l1.35 1.35M5.5 18.5l1.35-1.35M17.15 6.85l1.35-1.35" />
+  </Line>
+);
+
+export const CopyIcon = (p: IconProps) => (
+  <Line {...p}>
+    <rect x="9" y="9" width="11" height="11" rx="2.2" />
+    <path d="M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" />
+  </Line>
+);
+
+export const CheckIcon = (p: IconProps) => (
+  <Line {...p}>
+    <path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Line>
 );

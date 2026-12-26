@@ -1,19 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Host_Grotesk } from "next/font/google";
+import { Figtree } from "next/font/google";
 import { DATA, SITE_URL } from "@/lib/data";
 import "./globals.css";
 
-const host = Host_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-host",
-});
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-text" });
 
+const title = `${DATA.name}, full stack developer`;
 const description =
   "Aditya Singh builds backends, web apps and AI agents. Founding engineer at Draviya, software engineering intern at Tutedude, final year at IIIT Ranchi.";
 
+// Runs before first paint, so a saved theme never flashes the other one.
+const applyTheme = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: DATA.title,
+  title,
   description,
   alternates: { canonical: "/" },
   icons: { icon: "/favicon.svg" },
@@ -21,17 +22,29 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: DATA.name,
-    title: DATA.title,
+    title,
     description,
   },
   twitter: { card: "summary_large_image", creator: "@iaadi8" },
 };
 
-export const viewport: Viewport = { themeColor: "#fafafa" };
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0b0d" },
+  ],
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={host.variable}>
+    <html lang="en" className={figtree.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
+        {/* Controls that only work with JavaScript aren't shown without it. */}
+        <noscript>
+          <style>{".js-only{display:none!important}"}</style>
+        </noscript>
+      </head>
       <body className="font-sans">{children}</body>
     </html>
   );
